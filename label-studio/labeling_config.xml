@@ -1,0 +1,112 @@
+<!--
+  HeartREAstart - Label Studio Vorlage: Anatomie-Labeling Reanimationspuppe
+  ========================================================================
+
+  Zweck:
+    Labeln von Bildern der Reanimationspuppe (Draufsicht vom Kopf her)
+    zur Ermittlung des idealen Druckpunkts (untere Sternumhaelfte).
+
+  Verwendung:
+    Label Studio oeffnen -> Projekt-Einstellungen -> Labeling Interface
+    -> Code-Ansicht -> dieses XML einfuegen -> Speichern.
+
+  Tools:
+    - KeyPoints: anatomische Landmarken (Halsmulde, Brustwarzen, ...)
+    - Polygon:   Koerperkontur (Thorax)
+    - Rechteck:  corpuls-Stempel (Bounding Box)
+    - Choices:   Bildqualitaet pro Bild
+
+  Die Landmarken sind bewusst so gewaehlt, dass sich der ideale
+  Druckpunkt spaeter geometrisch berechnen laesst:
+    - Jugulum (Halsmulde)          -> obere Sternumgrenze
+    - Xiphoid (Sternumende)        -> untere Grenze
+    - Brustwarzen links/rechts     -> Mittellinie + Querausrichtung
+    - Schultern links/rechts       -> Koerperachse
+    - Soll-Druckpunkt              -> Ground Truth zum Trainieren
+-->
+<View>
+  <Header value="HeartREAstart – Anatomie-Labeling (Reanimationspuppe)"/>
+  <View style="display: flex; gap: 12px; align-items: flex-start;">
+
+    <!-- Bildansicht mit Zoom und Rotation -->
+    <Image name="image" value="$image"
+           zoom="true" zoomControl="true"
+           rotateControl="true"
+           grid="true" gridOpacity="0.1"/>
+
+    <!-- Seitenleiste mit Anleitung -->
+    <View style="flex-direction: column; gap: 4px; width: 260px; font-size: 12px;">
+      <Header value="So labelst du:"/>
+      <Text name="anleitung" value="1. Setze die Punkte (KeyPoints) auf die exakten Positionen.&#10;2. Zeichne die Körperkontur als Polygon (min. 10 Punkte).&#10;3. Umkreise den corpuls-Stempel mit einem Rechteck, falls sichtbar.&#10;4. Setze den Soll-Druckpunkt: Mitte zwischen den Brustwarzen, unteres Sternumdrittel.&#10;5. Bewerte die Bildqualität unten." style="white-space: pre-line; font-size: 12px; color: #555;"/>
+
+      <!-- Bildqualitaet / Bedingungen pro Bild -->
+      <Choices name="qualitaet" toName="image" showInline="false">
+        <Header value="Bildqualität"/>
+        <Choice value="Gut: alle Landmarken klar sichtbar"/>
+        <Choice value="Mittel: Landmarken teils verdeckt/unscharf"/>
+        <Choice value="Schlecht: Landmarken kaum erkennbar"/>
+      </Choices>
+
+      <Choices name="beleuchtung" toName="image" showInline="false">
+        <Header value="Beleuchtung"/>
+        <Choice value="Gleichmäßig"/>
+        <Choice value="Schatten/Glanz auf dem Thorax"/>
+        <Choice value="Dunkel"/>
+      </Choices>
+
+      <Choices name="stempel_sichtbar" toName="image" showInline="false">
+        <Header value="corpuls-Stempel sichtbar?"/>
+        <Choice value="Ja"/>
+        <Choice value="Nein"/>
+      </Choices>
+    </View>
+  </View>
+
+  <!-- ============================================================
+       1. ANATOMISCHE LANDMARKEN (KeyPoints)
+       Genau auf die Pixelposition klicken.
+       ============================================================ -->
+  <KeyPointLabels name="landmarks" toName="image" opacity="0.9" showInline="false">
+
+    <!-- Kopf und Hals -->
+    <Label value="Kopf-Mitte"            background="#8B5CF6"/>
+    <Label value="Hals-Mitte"            background="#A78BFA"/>
+    <Label value="Jugulum (Halsmulde)"   background="#EF4444"/>
+
+    <!-- Sternum -->
+    <Label value="Sternum-Mitte"         background="#F97316"/>
+    <Label value="Xiphoid (Sternumende)" background="#DC2626"/>
+
+    <!-- Brustwarzen (Mamillen) -->
+    <Label value="Brustwarze links"      background="#0EA5E9"/>
+    <Label value="Brustwarze rechts"     background="#0284C7"/>
+
+    <!-- Schultern (Acromion) -->
+    <Label value="Schulter links"         background="#10B981"/>
+    <Label value="Schulter rechts"        background="#059669"/>
+
+    <!-- Ziel / Ground Truth -->
+    <Label value="Soll-Druckpunkt"       background="#FFD700"/>
+
+    <!-- corpuls-Stempel (falls sichtbar) -->
+    <Label value="corpuls-Stempel-Mitte"  background="#7C3AED"/>
+  </KeyPointLabels>
+
+  <!-- ============================================================
+       2. KOERPERKONTUR (Polygon)
+       Der Umriss des Torso — fuer Segmentierung und
+       Robustheit gegen Puppenposition.
+       ============================================================ -->
+  <PolygonLabels name="koerperkontur" toName="image" opacity="0.4" showInline="false">
+    <Label value="Torso (Körperkontur)"  background="#3B82F6"/>
+  </PolygonLabels>
+
+  <!-- ============================================================
+       3. CORPULS-STEMPEL (Bounding Box)
+       Fuer die spaetere Detektion des Stempels im Bild.
+       ============================================================ -->
+  <RectangleLabels name="stempel_box" toName="image" opacity="0.5" showInline="false">
+    <Label value="corpuls-Stempel"  background="#F59E0B"/>
+    <Label value="corpuls-Arm"      background="#78350F"/>
+  </RectangleLabels>
+</View>
