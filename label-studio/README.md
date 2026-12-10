@@ -8,7 +8,7 @@ erkennen zu können.
 
 | Typ | Labels | Zweck |
 |---|---|---|
-| **KeyPoints** | Kopf-Mitte, Hals-Mitte, Jugulum (Halsmulde), Sternum-Mitte, Xiphoid, Brustwarze links/rechts, Schulter links/rechts, Soll-Druckpunkt, corpuls-Stempel-Mitte | Landmarken zur Berechnung der Körperachse, Mittellinie und des Druckpunkts |
+| **KeyPoints** | Kopf-Mitte, Hals-Mitte, Jugulum (Halsmulde), Sternum-Mitte, Xiphoid, Brustwarze links/rechts, Schulter links/rechts, corpuls-Stempel-Mitte | Landmarken zur Berechnung der Körperachse, Mittellinie und des Druckpunkts |
 | **Polygon** | Torso (Körperkontur) | Segmentierung, Robustheit gegen Puppenposition |
 | **Rechteck** | corpuls-Stempel, corpuls-Arm | Objektdetektion des Stempels |
 | **Choices** | Bildqualität, Beleuchtung, Stempel sichtbar | Filterung von Trainingsdaten |
@@ -34,11 +34,10 @@ erkennen zu können.
 - **Schultern:** auf den äußersten Punkt der Schulter (Acromion).
 - **Xiphoid (Sternumende):** auf das untere Ende des Brustbeins,
   wo es in den Bauch übergeht.
-- **Soll-Druckpunkt (Ground Truth):** Mittelpunkt zwischen den
-  Brustwarzen, im **unteren Drittel des Sternums** — mittig auf
-  der Körperachse, oberhalb des Xiphoids.
 - **corpuls-Stempel-Mitte:** auf die Mitte der Auflagefläche,
   wenn der Stempel im Bild sichtbar ist.
+- **Soll-Druckpunkt:** wird **nicht** gelabelt — er wird später
+  rein geometrisch aus den Landmarken berechnet.
 - **Torso-Polygon:** mindestens 10–15 Punkte, dichter an
   kurvigen Stellen (Schultern, Halsansatz).
 - **Rechteck:** so eng wie möglich um den Stempel bzw. Arm ziehen.
@@ -61,12 +60,11 @@ Quer-Ausrichtung = Linie zwischen beiden Brustwarzen
                    (sollte senkrecht zur Körperachse stehen)
 ```
 
-Der Soll-Druckpunkt (gelber KeyPoint) dient als **Ground Truth**,
-damit später entweder:
-
-1. die Geometrie (Landmarken → Druckpunkt) validiert werden kann,
-   oder
-2. ein Modell direkt den Druckpunkt vorhersagen kann.
+Der Soll-Druckpunkt wird **nicht gelabelt**, sondern später rein
+geometrisch aus den erkannten Landmarken berechnet. Das Modell
+lernt also nur die Anatomie (Jugulum, Xiphoid, Brustwarzen,
+Schultern) — die Entscheidung, wo der ideale Druckpunkt liegt,
+bleibt eine nachvollziehbare Formel statt einer Modellvorhersage.
 
 ## Export und Weiterverwendung
 
