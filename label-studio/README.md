@@ -15,16 +15,67 @@ erkennen zu können.
 
 ## Einrichtung in Label Studio
 
-1. Label Studio installieren und starten:
+1. Label Studio installieren:
    ```bash
    pip install label-studio
-   label-studio start
    ```
-2. Neues Projekt erstellen → **Settings → Labeling Interface** →
+2. Label Studio mit einem der Startskripte starten:
+   - Linux / Raspberry Pi OS: `./start_label_studio.sh`
+   - Windows: Doppelklick auf `start_label_studio.bat`
+
+   Die Skripte verwenden immer denselben **Datenordner** und Port —
+   Projekt, Tasks und gelabelte Bilder bleiben dadurch dauerhaft
+   erhalten. Im Browser öffnet sich automatisch
+   `http://localhost:8080`.
+3. Neues Projekt erstellen → **Settings → Labeling Interface** →
    auf **Code** umschalten.
-3. Den Inhalt von `labeling_config.xml` einfügen → **Save**.
-4. Bilder hochladen: **Tasks → Import** (Ordner mit den JPG-Bildern,
+4. Den Inhalt von `labeling_config.xml` einfügen → **Save**.
+5. Bilder hochladen: **Tasks → Import** (Ordner mit den JPG-Bildern,
    z. B. die von der RealSense aufgenommenen RGB-Frames).
+
+## Schnellstart & Tipps
+
+- **Browser-Lesezeichen** auf `http://localhost:8080` setzen —
+  Label Studio läuft als lokale Web-App, der Browser ist das Fenster
+  dazu.
+- **Von anderen Geräten labeln:** Label Studio auf dem Rechner
+  starten, der die Kamera/Bilder hat, und im gleichen Netzwerk von
+  einem Laptop aus öffnen. Dafür den Start um `--host 0.0.0.0`
+  erweitern und dann `http://<IP-des-Rechners>:8080` aufrufen.
+- **Autostart unter Linux:** systemd-Dienst anlegen:
+
+  ```ini
+  # /etc/systemd/system/label-studio.service
+  [Unit]
+  Description=Label Studio (HeartREAstart)
+  After=network.target
+
+  [Service]
+  User=pi
+  ExecStart=/usr/local/bin/label-studio start --port 8080 --data-dir /home/pi/heartrestart-labelstudio-data
+  Restart=on-failure
+
+  [Install]
+  WantedBy=multi-user.target
+  ```
+
+  Aktivieren mit:
+  ```bash
+  sudo systemctl enable --now label-studio
+  ```
+  Danach läuft Label Studio nach jedem Boot automatisch.
+
+- **Autostart unter Windows:** `Win + R` → `shell:startup` öffnen,
+  eine Verknüpfung zu `start_label_studio.bat` hinein kopieren.
+- **Backup:** Der komplette Projektstand liegt im Datenordner
+  (Standard: `~/heartrestart-labelstudio-data` bzw.
+  `%USERPROFILE%\heartrestart-labelstudio-data`). Diesen Ordner
+  gelegentlich sichern — am einfachsten per Git-kopiertem
+  Zip-Export der gelabelten Tasks.
+- **Performance:** Labeling im Browser ist flott; das Hosting ist
+  auf dem Pi 5 möglich, aber auf dem PC/laptop flüssiger. Am
+  praktischsten: Label Studio dort starten, wo die Bilder liegen,
+  und von überall im Netzwerk im Browser darauf zugreifen.
 
 ## Label-Regeln (wichtig für Konsistenz)
 
